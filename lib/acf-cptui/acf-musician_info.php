@@ -49,6 +49,24 @@ add_action( 'acf/include_fields', function() {
 			'prepend' => '',
 			'append' => '',
 		),
+		array(
+			'key' => 'field_6a8caa84b63cd',
+			'label' => 'webpage',
+			'name' => 'webpage',
+			'aria-label' => '',
+			'type' => 'url',
+			'instructions' => '',
+			'required' => 0,
+			'conditional_logic' => 0,
+			'wrapper' => array(
+				'width' => '',
+				'class' => '',
+				'id' => '',
+			),
+			'default_value' => '',
+			'allow_in_bindings' => 0,
+			'placeholder' => '',
+		),
 	),
 	'location' => array(
 		array(
@@ -84,4 +102,3 @@ add_action( 'acf/include_fields', function() {
 	'ai_description' => '',
 ) );
 } );
-

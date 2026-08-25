@@ -176,6 +176,10 @@ function generate_musician_list($args, $instruments, $revealheadshot)
         echo '</summary>';
         echo '<div class="bio details-content">' ;
         
+		$webpage = trim(get_field( 'webpage', $musician_id ));
+		if ( ! empty($webpage))
+		    echo "<a href='" . $webpage . "' title='open webpage'>";
+
         if ( has_post_thumbnail($musician_id) )
 			echo get_the_post_thumbnail($musician_id, 'thumbnail', array(
 				'class' => 'headshot floatleft',
@@ -185,6 +189,9 @@ function generate_musician_list($args, $instruments, $revealheadshot)
 		else
 			echo '<img src="/2021site/wp-content/uploads/2026/06/Headshot-Silhouette-Default-150x150.jpeg" alt="Headshot Silhouette Default" class="headshot floatleft" />';
 			
+		if ( ! empty($webpage))
+		    echo "</a>";
+
 		echo apply_filters( 'the_content', $musician->post_content );
 		
 		echo '<br clear=left></div>';
