@@ -23,7 +23,7 @@ function gp_query_atts( $atts ) // query params override shortcode atts
     $out  = array();
     foreach($atts as $name => $default) 
     {
-        $qv = $wp_query->query_vars[$name];
+        $qv = $wp_query->query_vars[$name] ?? '';
         $out[$name] = ( !empty($qv) ? $qv : $default );
     }
     return $out;
