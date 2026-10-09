@@ -183,7 +183,7 @@ add_action( 'add_meta_boxes', 'register_cast_meta_box' );
 
 function cast_musician_instructions_meta_box( $post ) 
 {
-    echo '<p><b>Note:</b> only active (published) musicians will appear here; inactives (pending) will still appear in past cast listings</p>';
+    echo '<p><b>Note:</b> only active musicians (status is published) will appear here; inactives (pending status) will still appear in past cast listings</p>';
 }
 
 /**
@@ -598,6 +598,105 @@ function bc_enforce_instrument_integrity_backend( $term_id, $taxonomy )
 		wp_die( wp_kses_post( $error_message ) );
 }
 
+/**
+ * DUPLICATE CAST FUNCTIONALITY
+ */
+
+/**
+ * 1. Duplicate handler function.
+ */
+function bc_duplicate_cast_action() {
+	if ( ! isset( $_GET['action'] ) || 'bc_duplicate_cast' !== $_GET['action'] ) {
+		return;
+	}
+
+	$post_id = isset( $_GET['post'] ) ? intval( $_GET['post'] ) : 0;
+
+	// Verify Nonce and Permissions
+	if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], 'bc_duplicate_cast_' . $post_id ) ) {
+		wp_die( esc_html__( 'Security check failed.', 'boston-camerata' ) );
+	}
+
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		wp_die( esc_html__( 'You do not have permission to duplicate this cast.', 'boston-camerata' ) );
+	}
+
+	$post = get_post( $post_id );
+
+	if ( ! $post || 'cast' !== $post->post_type ) {
+		wp_die( esc_html__( 'Invalid cast specified for duplication.', 'boston-camerata' ) );
+	}
+
+	// Create duplicated post array
+	$new_post_args = array(
+		'post_title'  => sprintf( esc_html__( '%s (Copy)', 'boston-camerata' ), $post->post_title ),
+		'post_status' => 'publish',
+		'post_type'   => $post->post_type,
+		'post_author' => get_current_user_id(),
+	);
+
+	// Insert duplicate post
+	$new_post_id = wp_insert_post( $new_post_args );
+
+	if ( ! is_wp_error( $new_post_id ) && $new_post_id ) {
+		// Copy '_cast_data' meta array
+		$cast_data = get_post_meta( $post_id, '_cast_data', true );
+		if ( ! empty( $cast_data ) ) {
+			update_post_meta( $new_post_id, '_cast_data', $cast_data );
+		}
+
+		// Redirect to the newly created duplicated cast editor page
+		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $new_post_id . '&message=6' ) );
+		exit;
+	} else {
+		wp_die( esc_html__( 'Failed to duplicate cast post.', 'boston-camerata' ) );
+	}
+}
+add_action( 'admin_action_bc_duplicate_cast', 'bc_duplicate_cast_action' );
+
+/**
+ * 2. Add "Duplicate" row action link to the Casts listing table.
+ */
+function bc_add_cast_row_actions( $actions, $post ) {
+	if ( 'cast' === $post->post_type && current_user_can( 'edit_post', $post->ID ) ) {
+		$duplicate_url = wp_nonce_url(
+			admin_url( 'admin.php?action=bc_duplicate_cast&post=' . $post->ID ),
+			'bc_duplicate_cast_' . $post->ID
+		);
+
+		$actions['duplicate'] = sprintf(
+			'<a href="%s" title="%s">%s</a>',
+			esc_url( $duplicate_url ),
+			esc_attr__( 'Duplicate this cast configuration', 'boston-camerata' ),
+			esc_html__( 'Duplicate', 'boston-camerata' )
+		);
+	}
+	return $actions;
+}
+add_filter( 'post_row_actions', 'bc_add_cast_row_actions', 10, 2 );
+
+/**
+ * 3. Add a "Duplicate Cast" button inside the side submit metabox on the Cast edit screen.
+ */
+function bc_add_duplicate_button_to_submitbox() {
+	global $post;
+
+	if ( $post && 'cast' === $post->post_type && 'publish' === $post->post_status ) {
+		$duplicate_url = wp_nonce_url(
+			admin_url( 'admin.php?action=bc_duplicate_cast&post=' . $post->ID ),
+			'bc_duplicate_cast_' . $post->ID
+		);
+
+		echo '<div id="duplicate-action" style="padding: 10px 0 0; text-align: right;">';
+		echo sprintf(
+			'<a class="button button-secondary button-large" href="%s">%s</a>',
+			esc_url( $duplicate_url ),
+			esc_html__( 'Duplicate Cast', 'boston-camerata' )
+		);
+		echo '</div>';
+	}
+}
+add_action( 'post_submitbox_start', 'bc_add_duplicate_button_to_submitbox' );
 /**
  * 1. REGISTER THE IMPORT SUBMENU UNDER CASTS
  */
