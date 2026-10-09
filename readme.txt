@@ -103,6 +103,9 @@ If you want to go beyond GigPress, we also have other plugins that could work gr
 
 == Changelog ==
 
+= 2.3.29.7	[26-10-09] @airdrummer
+* added duplicate cast
+
 = 2.3.29.6	[26-09-15] @airdrummer
 * numerous u/i fixes
 
