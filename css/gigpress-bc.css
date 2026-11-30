@@ -1,0 +1,325 @@
+.gigpress-subscribe
+{
+	margin-top: -2em;
+}
+.gig-pup 
+{ 
+	color: var(--bc-tan)!important;
+    font-size: 1.5rem; 
+    display:inline;
+    margin: 0 0 0 1em;
+}
+.gig-tix, .gignote-toggle, .prog-note-toggle, 
+.info-right, .more-info
+{
+    float:right;
+    margin-left: 2em;
+}
+.info-right
+{
+    clear:right;
+}
+.gig-tix
+{
+    clear: right;
+    margin-left: 1em;
+    margin-bottom: 1em;
+    margin-right: -5em;
+}
+.gig-date, .gig-venue, .info-left
+{
+    float:left;
+	margin-right: 2em;
+}
+.gig-venue
+{
+    margin: 1em 1em 1em 5%;
+    max-width: 60%;
+    min-width: 30%;
+}
+.info-left
+{
+	margin-top:1em;
+	margin-left:0;
+	margin-bottom: 1em;
+}
+.gig-date 
+{
+	font-variant:small-caps;
+	clear: both;
+	margin-left: -0.4em;
+	margin-right: 1em;
+	font-size: 1.5em;
+}
+.gig-time 
+{
+	margin-left: 1.1em;
+	margin-top: -0.5em;
+}
+.gig-time a
+{
+	margin-left: .3em;
+}
+.gig-info
+{
+	max-width: 80%!important;
+	width: unset!important;
+}
+.gig-info.info-right.tc-links
+{
+	margin-top: 2px;
+}
+.gig-note
+{
+	margin-top: 0em;
+}
+.prog-note
+{
+	margin: 1em 0 0.5em 0!important;
+	line-height: 1.5;
+}
+.prog-note img
+{
+    max-width: 300px;
+    min-width: 300px;
+    margin: 0 1em 1em -2em;
+	width: 30% ! important;
+}
+.prog-note img:first-of-type
+{
+	margin-left: -5em;
+    /* margin-top: -5em; */
+}
+div.title-block img
+{
+    max-width: 300px!important;
+    min-width: 300px!important;
+    width: 40% !important;
+    height: auto !important;
+}
+.gig-note p, .prog-note p 
+{
+	margin: 0em 0 0.5em 0!important;
+}
+.prog-note p:last-child 
+{
+	margin-bottom: 1em;
+}
+div.title-block
+{
+    margin-left: -5em;
+    display: grid;
+    align-items: center;
+    grid-template-columns: max-content 1fr; 
+}
+.progtitle-wrapper
+{
+    display: flex;
+    justify-content: center;                /* Horizontally centers h2 in the grid cell */
+    align-items: center;                    /* Vertically centers h2 in the grid cell */
+}
+.gigpress_genre_checkboxes
+{
+	text-align: left;
+}
+.floatright.prog-genres
+{
+    margin-top: 0.5em;
+    margin-bottom: 1em;
+}
+.gig-note .embed-viewall,
+.gigpress-artist .embed-viewall
+{
+    clear: both;
+    top: 0;
+}
+.artist-list-end.embed-viewall
+{
+    top: -25px;
+}
+.gig-instance
+{
+    text-align: left;
+	margin-left: -90px;
+}
+.gig-note p.after-embed,
+.prog-note p.after-embed
+{
+    margin-top: -2em!important;
+}
+.progtitle
+{
+    color: var(--bc-border)!important; 
+	font-size: 2.9rem;
+	line-height: 1.2em;
+	text-align: center;
+}
+.progtitle-wrapper .progtitle
+{
+	  margin-top: -0.5em;
+}
+a h2.progtitle,
+h2.progtitle a,
+a:has(.progtitle)
+{
+	text-decoration: none;
+}
+.prog-descr-link
+{
+	clear:unset;
+}
+span.show-title,
+.past-casts h2 a,
+.upcoming-casts h2 a,
+.musician-list h2.cast-title a
+{
+	text-decoration:none
+}
+span.show-title
+{
+   font-style: italic;
+	width: 110%;
+	margin-left:-5%;
+  text-overflow: ellipsis;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  break-after: right;
+}
+span.show-venue,
+span.show-date
+{
+    font-size: 24px;
+}
+h2.same-prog
+{
+    margin-top: -1em;
+}
+
+@media (max-width: 668px) /* ,  (orientation: portrait) */
+{
+    .gig-tix .embed-viewall,
+    .gigpress-artist .embed-viewall
+    {
+        right: 0;
+        top: 0;
+    }
+    .gig-note p.after-embed,
+    .prog-note p.after-embed
+    {
+        margin-top: 0em!important;
+    }
+    .info-right.external-link
+    {
+        float: unset;
+        margin: 0;
+        text-align: center;
+    }
+    .gig-instance
+	{
+		margin-left: 0px;
+		text-align: center;
+		display: revert;
+	}
+    .prog-note
+    {
+        display: none;
+    }    .prog-note img
+	{
+		margin: 0 0 1em 0;
+		max-width: 100%;
+    	min-width: 100%;
+	}
+    div.title-block  img:first-of-type
+	{
+        width: 100vw !important;
+        max-width: unset;
+        height:auto;
+        margin: 0 0 0 0em;
+		min-width: 300px;
+	}
+    div.title-block
+    {
+        display: flex;
+        flex-direction: column; /* Stacks the image and text vertically */
+        align-items: center;    /* Centers both elements horizontally */
+        margin:0;
+    }
+    div.progtitle-wrapper 
+    {
+        width: 100%;        /* Ensures the wrapper spans full width below image */
+        text-align: center;     /* Centers the text inside the wrapper */
+        top: 16px;      /* Adds vertical spacing between image and text */
+    }
+    .progtitle-wrapper .progtitle
+    {
+	  margin: 0.5em;
+    }
+    .prog-note img:first-of-type
+	{
+        width: 100vw !important;
+        max-width: unset;
+        margin: 0 1em 1em -2em;
+		min-width: 300px;
+	}
+	.gig-tix, .prog-note-toggle
+	{
+		clear: left;
+		float: left;
+		margin-top: 1em;
+		margin-left: 0;
+	}
+	.gig-pup
+	{
+		font-size: 1.4rem;
+		margin: 1.5em 0;
+		text-align: center;
+        display: block;
+	}
+	.gig-venue
+	{
+		margin-right: 0;
+	}
+    span.show-title
+	{
+		width: 100%;
+	    margin-left:0;
+	}
+	span.show-date
+	{
+	    clear: left;
+        display: block;
+        margin-top: -0.7em;
+        margin-bottom: 1em;
+    }
+	.gig-venue, .gig-tix, .gig-date
+    {
+        width: 70%;
+        max-width: unset;
+        margin: 0 15%;
+        text-align: center;
+    }
+    .prog-note-toggle
+    {
+        float: right;
+        margin-top: -1em;
+    }
+    .gig-time
+    {
+        margin-left: 0;
+    }
+	.notes img
+	{
+		width: 100%!important;
+	}
+	
+}
+
+@media (min-width: 668px) ,  (orientation: landscape) 
+{
+    .prog-note img:first-of-type
+    {
+	    margin-left: -2em;
+        /* margin-top: -5em; */
+    }
+}

@@ -3,7 +3,7 @@
  * Plugin Name: GigPress
  * Plugin URI:  https://evnt.is/1aca
  * Description: GigPress is a live performance listing and management plugin built for musicians and performers.
- * Version:     2.3.29.7
+ * Version:     2.3.29.7.1
  * Author:      The Events Calendar
  * Author URI:  https://evnt.is/1aor
  * Text Domain: gigpress
@@ -45,7 +45,7 @@ if ( ! defined( 'GIGPRESS_VENUES' ) )
 	define( 'GIGPRESS_VENUES', $wpdb->prefix . 'gigpress_venues' );
 
 if ( ! defined( 'GIGPRESS_VERSION' ) )
-	define( 'GIGPRESS_VERSION', '2.3.29.7' );
+	define( 'GIGPRESS_VERSION', '2.3.29.7.1' );
 
 if ( ! defined( 'GIGPRESS_DB_VERSION' ) )
 	define( 'GIGPRESS_DB_VERSION', '1.9' );
@@ -327,7 +327,10 @@ function gigpress_prepare( $show, $scope = 'public' ) {
 		$showdata['artist_plain'] = wptexturize( $show->artist_name );
 		$showdata['artist_id'] = $show->artist_id;
 		$showdata['artist_url'] = (!empty($show->artist_url)) ? esc_url($show->artist_url) : '';
-		if(!empty($show->program_notes)) $showdata['program_notes'] =  wptexturize( do_shortcode($show->program_notes)) . ' ';
+		if(!empty($show->program_notes)) 
+			$showdata['program_notes'] =  wptexturize( do_shortcode($show->program_notes)) . ' ';
+		else
+			$showdata['program_notes'] = '';
 		$showdata['program_genres'] = gigpress_artist_genre_string($show->artist_id);
 
 		$showdata['calendar_summary'] = $show->artist_name . ' ' . __("at", "gigpress") . ' ' . $show->venue_name;

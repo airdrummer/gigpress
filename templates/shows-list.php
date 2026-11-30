@@ -32,6 +32,8 @@
     $new_program = intval($showdata['artist_plain'] !== $current_program);
     if( $new_program > 0 )
     {
+        if( $current_program )
+            echo "<hr>";
         $current_program = $showdata['artist_plain'];
  ?>
 		<div class=title-block>
@@ -51,8 +53,8 @@
 
         if($day != $current_day) 
 		{
-        	$current_day = $day;
-        	echo ucwords(substr($monthname,0,3)) . "&nbsp;" . $current_day;
+            $current_day = $day;
+        	echo ucwords(substr($monthname,0,3)) . "&nbsp;" . $day;
 
         	if($showdata['end_date'])
         	{ 
@@ -69,22 +71,36 @@
         	} 
         	else
 				echo ',&nbsp;' . $yr . " ";
-
-    		echo '<div class="gig-time">' .  $showdata['time'];
-            if( $showdata['status']== 'active'
+		}
+		else // same date,  move everything up
+		{
+		    echo "<style>
+		            #prog-". $showdata['id'] . "{margin-top:-4em;}
+		            @media only screen and (max-width: 668px) {
+		                #prog-". $showdata['id'] . "{margin-top:-1em;} }
+		          </style>";
+		}
+		
+    	echo '<div class="gig-time">' .  $showdata['time'];
+        if( $showdata['status']== 'active'
 			  && ($scope != 'past') )  
-	 	    { 			// Only show these links if this show is in the future 
-			    echo "<br>";
-			    echo $showdata['gcal'];
-			    echo $showdata['ical'];
-	        }
-            echo "</div>";
-	    } ?>
+	 	{ 			// Only show these links if this show is in the future 
+	        echo "<br><div style='margin-top:-0.5em;'>" . $showdata['gcal'] . $showdata['ical'] . "</div>";
+        }
+        else if( $showdata['status']== 'postponed' ) 
+			echo "<br><h3 class=alert>Postponed!</h3>";
+		else if( $showdata['status']== 'cancelled' ) 
+			echo "<br><h3 class=alert>Cancelled!</h3>";
+		else if( $showdata['status']== 'soldout' )
+			echo "<br><h3 class=alert>Sold Out!</h3>";
+        echo "</div>";
+ ?>
 		</div>  
 
         <div class="gig-venue">        <!-- start descr -->
-<?php if($showdata['venue'] != $current_venue)
-	  {
+<?php 
+        if($showdata['venue'] != $current_venue)
+        {
         	$current_venue = $showdata['venue'];
          	$loc = $showdata['venue'].'<br>'; 
          	if(!empty($showdata['address'])) 
@@ -96,35 +112,27 @@
 		 		|| ($showdata['country'] != 'United States' ))
 		 		$loc .= ', '.$showdata['country']; 
 		 	echo $loc; 
-		} ?>
-    </div>
+		} 
+?>
+        </div>
     
 	<div class="gig-tix" title='click to purchase tickets' > 
-
-<?php if(!empty($showdata['status']))
+<?php 
+    if(!empty($showdata['status']))
 	{
-		if( $showdata['status']== 'active'
-		  && ($scope != 'past') )  
+		if( $showdata['status']== 'active' && ($scope != 'past') )  
 	 	{ 			// Only show these links if this show is in the future 
 		    if ($showdata['ticket_link'] ) 
 				  echo $showdata['ticket_link'];
 			if(!empty($showdata['price']))
 				echo "<br>" , $showdata['price'];
 		}
-		else if( $showdata['status']== 'postponed' ) 
-			echo "<h3>Postponed!</h3>";
-		else if( $showdata['status']== 'cancelled' ) 
-			echo "<h3>Cancelled!</h3>";
-		else if( $showdata['status']== 'soldout' )
-			echo "<h3>Sold Out!</h3>";
 	}
-?> 
-	</div> 
-	
+?>
+	</div>
 	<br style="clear:both;"> 
-	
+	<div class="embed-viewall">
 <?php
-	echo '<div class="embed-viewall">';
     if( $showdata['cast_id'] > 0 )
         echo "<a  title='display this show&#39;s cast' alt='display this show&#39;s cast'"
                 . " href='/about/company-collaborators/"
@@ -160,8 +168,8 @@
 		echo '<a class="more-info" href="' . $showdata['artist_url']
 		        . '">read more...</a><!-- end artist_url -->';
 
-    if($showdata['related_link']
-		&& !empty($gpo['relatedlink_notes']))
+    if($showdata['related_link'] 
+        && !empty($gpo['relatedlink_notes']))
 		echo '<div class="info-right related-link">'
 			. $showdata['related_link']
 			. '</div> <!-- end related_link -->';
@@ -172,7 +180,7 @@
 		    . '</div> <!-- end external_link -->';
 ?>
     </div><!-- end prog-note -->
-    
+</div>   
 <br class=clear-both>
-<hr>
+
 <!-- end gigpress shows-list -->
