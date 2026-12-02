@@ -50,10 +50,5 @@
 	        }
         }
     });
-    
-    document.querySelectorAll('a.gigpress-tickets-link').forEach(tixLink => 
-    {
-        tixLink.title = 'click to purchase tickets for this performance';
-    });
 
 </script>

@@ -85,7 +85,9 @@
         if( $showdata['status']== 'active'
 			  && ($scope != 'past') )  
 	 	{ 			// Only show these links if this show is in the future 
-	        echo "<br><div style='margin-top:-0.5em;'>" . $showdata['gcal'] . $showdata['ical'] . "</div>";
+	        echo "<br><div style='margin-top:-0.5em;'>"
+	        			 . $showdata['gcal'] . $showdata['ical']
+	        	  . "</div>";
         }
         else if( $showdata['status']== 'postponed' ) 
 			echo "<br><h3 class=alert>Postponed!</h3>";
@@ -115,9 +117,12 @@
 		} 
 ?>
         </div>
-    
-	<div class="gig-tix" title='click to purchase tickets' > 
-<?php 
+<?php
+	echo "<div class='gig-tix' title='click to purchase tickets for the "  
+	                                . ucwords(substr($monthname,0,3)) . " " . $day
+                                    . " " . $showdata['time']
+                                . " performance' >" ;
+
     if(!empty($showdata['status']))
 	{
 		if( $showdata['status']== 'active' && ($scope != 'past') )  

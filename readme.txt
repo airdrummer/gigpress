@@ -1,9 +1,9 @@
 === GigPress ===
 Contributors: theeventscalendar, brianjessee, camwynsp, aguseo, bordoni, borkweb, GeoffBel, jentheo, leahkoerper, lucatume, neillmcshea, vicskf, zbtirrell, juanfra
 Tags: concerts, bands, tours, shows, record labels, music, musicians, performers, artists
-Requires at least: 4.5
-Tested up to: 6.1.1
-Stable tag: 2.3.29.6
+Requires at least: 5.4
+Tested up to: 8.5
+Stable tag: 2.3.29.7.2
 GigPress is a live performance listing and management plugin that's been serving musicians and performers since 2007.
 
 == bostoncamerata.org customization ==
@@ -102,6 +102,14 @@ If you want to go beyond GigPress, we also have other plugins that could work gr
 * Check out the full <a href="https://theeventscalendar.com/products/">list of premium plugins</a> we offer.
 
 == Changelog ==
+
+= 2.3.29.7	[26-12-02] @airdrummer
+* ticket link date/time tooltip
+
+= 2.3.29.7.1	[26-11-30] @airdrummer
+- fix  $showdata['program_notes'] undefined
+- suppress duplicate gig date
+- move status under date/time
 
 = 2.3.29.7	[26-10-09] @airdrummer
 * added duplicate cast
