@@ -103,7 +103,10 @@ If you want to go beyond GigPress, we also have other plugins that could work gr
 
 == Changelog ==
 
-= 2.3.29.7	[26-12-02] @airdrummer
+= 2.3.29.7.3	[26-12-07] @airdrummer
+= fix past/upcoming
+
+= 2.3.29.7.2	[26-12-02] @airdrummer
 * ticket link date/time tooltip
 
 = 2.3.29.7.1	[26-11-30] @airdrummer

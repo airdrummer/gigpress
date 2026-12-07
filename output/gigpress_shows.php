@@ -26,25 +26,27 @@ function gigpress_shows( $filter = null, $content = null )
 	$and_where = $limit = '';
 	$program_name = '';		//	artist == program, ?var for pastPerfs.html
 	
-	extract( shortcode_atts( array(
-			'tour'            => false,
-			'artist'          => false,
-			'show_id' => FALSE,
-			'program_id' => FALSE,
-			'venue'           => false,
-			'limit'           => false,
-			'scope' => 'upcoming',
-			'sort'            => 'ASC',
-			'group_artists' => 'no',
-			'artist_order' => 'alpha',
-			'condensed' => 0,		// >0=hide gig-notes, >1= hide program descr.div also
-			'show_menu'       => false,
-			'show_menu_count' => false,
-			'menu_sort'       => false,
-			'menu_title'      => false,
-			'year'            => false,
-			'month'           => false,
-		), $filter )
+	extract( 
+		shortcode_atts( 
+			array(
+				'tour'            => false,
+				'artist'          => false,
+				'show_id' => FALSE,
+				'program_id' => FALSE,
+				'venue'           => false,
+				'limit'           => false,
+				'scope' => 'upcoming',
+				'sort'            => 'ASC',
+				'group_artists' => 'no',
+				'artist_order' => 'alpha',
+				'condensed' => 0,		// >0=hide gig-notes, >1= hide program descr.div also
+				'show_menu'       => false,
+				'show_menu_count' => false,
+				'menu_sort'       => false,
+				'menu_title'      => false,
+				'year'            => false,
+				'month'           => false,
+			), $filter )
 	);
 
 	$sort = gigpress_sanitize_sort($sort);
@@ -353,7 +355,10 @@ function gigpress_shows( $filter = null, $content = null )
         	            . ( $program_id ? " of this program" : "")
 	                    . " prior to 2014</a>";
 	if( $show_content )
-        echo "<a class=viewall href=/performances/past-performances/>View Past Performances</a>";
+        echo "<a class=viewall href=/performances/" 
+        				. ($scope == 'past' ? "" : "past-performances/") . ">View " 
+        				. ($scope == 'past' ? "Upcoming" : "Past")
+        				. " Performances</a>";
     echo "</div>";
     
 	if( $show_content )
