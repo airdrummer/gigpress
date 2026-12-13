@@ -12,6 +12,8 @@
 			foreach($programs as $program) 
 				if (in_array($program->artist_id, $excluded_ids))
 						--$n;
+		$srchstrgs = preg_replace('/^-\s*/', 'not ', $srchstrgs);
+
 	    echo '<div class="top-viewall">';
 		echo "<h3 class='gig-pup search-results'>" 
 		    . ($n   ? $n . " program" . ($n >1 ? "s" : '')

@@ -23,9 +23,9 @@ function gigpress_get_artist_genre_ids( int $artist_id ): array
     global $wpdb;
 
     $genre_ids = $wpdb->get_col(
-        			$wpdb->prepare(
-            			"SELECT genre_id FROM " . GIGPRESS_ARTIST_GENRE . " WHERE artist_id = %d",
-            			$artist_id));
+                    $wpdb->prepare(
+                        "SELECT genre_id FROM " . GIGPRESS_ARTIST_GENRE . " WHERE artist_id = %d",
+                        $artist_id));
 
     return array_map( 'intval', $genre_ids );
 }
@@ -49,15 +49,15 @@ function gigpress_set_artist_genres( int $artist_id, array $genre_ids ): void
 
     // Re-insert the new set
     foreach ( array_unique( array_map( 'intval', array_filter( $genre_ids ) ) ) 
-    			as $genre_id ) 
+                as $genre_id ) 
     {
         $wpdb->insert( GIGPRESS_ARTIST_GENRE,
-			            [
-			                'artist_id' => $artist_id,
-			                'genre_id'  => $genre_id,
-			            ],
-			            [ '%d', '%d' ]
-			        );
+                        [
+                            'artist_id' => $artist_id,
+                            'genre_id'  => $genre_id,
+                        ],
+                        [ '%d', '%d' ]
+                    );
     }
 }
 
@@ -96,19 +96,19 @@ function gigpress_get_artist_ids_from_genre_ids( array $genre_ids, $logic ): arr
     
     if( $logic == "OR" )
     {
-    	$format = implode( ',', array_fill( 0, count( $genre_ids ), '%d' ) );
-		$sql   .= $wpdb->prepare("genre_id IN ($format)", $genre_ids);
-    	$artist_ids = $wpdb->get_col($sql);
+        $format = implode( ',', array_fill( 0, count( $genre_ids ), '%d' ) );
+        $sql   .= $wpdb->prepare("genre_id IN ($format)", $genre_ids);
+        $artist_ids = $wpdb->get_col($sql);
     }
     else // AND
     {
-		$artist_ids = [];
-		foreach ( $genre_ids as $genre_id )
-			$artist_ids[] = $wpdb->get_col(
-								$wpdb->prepare($sql . "genre_id = %d", $genre_id));
-		$artist_ids = array_values(array_intersect(...$artist_ids));
+        $artist_ids = [];
+        foreach ( $genre_ids as $genre_id )
+            $artist_ids[] = $wpdb->get_col(
+                                $wpdb->prepare($sql . "genre_id = %d", $genre_id));
+        $artist_ids = array_values(array_intersect(...$artist_ids));
     }
-	
+    
     return array_map( 'intval', $artist_ids );
 } 
 
@@ -117,11 +117,12 @@ function gigpress_get_artist_ids_from_genre_ids( array $genre_ids, $logic ): arr
 // -------------------------------------------------------------------------
 
 /**
- * Render a genre checkbox list for an artist add/edit form.
+ * Render a genre checkbox list for an artist add/edit form or frontend search.
  *
- * @param int|null $artist_id  null on the Add form; artist_id on the Edit form.
+ * @param int|null $artist_id     null on the Add/Search form; artist_id on the Edit form.
+ * @param bool     $include_nonce Whether to output the admin save nonce field.
  */
-function gigpress_genre_checkboxes( ?int $artist_id = null ): void 
+function gigpress_genre_checkboxes( ?int $artist_id = null, bool $include_nonce = true ): void 
 {
     $genres = get_terms( [ 'taxonomy' => 'genre', 'hide_empty' => false ] );
     if ( is_wp_error( $genres ) || empty( $genres ) ) 
@@ -131,10 +132,10 @@ function gigpress_genre_checkboxes( ?int $artist_id = null ): void
     }
 
     $selected_ids = $artist_id 
-    					? gigpress_get_artist_genre_ids( $artist_id ) 
-    					: gigpress_get_selected_genre_ids(); // from form 
+                        ? gigpress_get_artist_genre_ids( $artist_id ) 
+                        : gigpress_get_selected_genre_ids(); // from form 
 
-echo '<div class=gigpress_genre_checkboxes >';
+    echo '<div class=gigpress_genre_checkboxes >';
     foreach ( $genres as $genre ) 
     {
         $checked = in_array( (int) $genre->term_id, $selected_ids, true ) ? 'checked="checked"' : '';
@@ -147,33 +148,33 @@ echo '<div class=gigpress_genre_checkboxes >';
     }
     echo '</div>';
 
-    wp_nonce_field( 'gigpress_save_genres', '_gigpress_genre_nonce' );
+    if ( $include_nonce )
+        wp_nonce_field( 'gigpress_save_genres', '_gigpress_genre_nonce' );
 }
 
 /**
- * Process and save genre checkboxes from a submitted admin form.
- * Call this immediately after the INSERT or UPDATE of the artist row.
+ * Get selected genre IDs from POST (admin save) or GET (frontend search).
  *
- * @param  int  $artist_id
- * @return bool  true if nonce was valid and save ran
+ * @return int[]
  */
 function gigpress_get_selected_genre_ids() // from form checkboxes
 {
-	$genre_ids =  isset( $_POST['gp_artist_genres'] )
-        		? array_map( 'intval', (array) $_POST['gp_artist_genres'] )
-        		: [];
+    $source = ( ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ) ? $_POST : $_GET;
+    $genre_ids = isset( $source['gp_artist_genres'] )
+                ? array_map( 'intval', (array) $source['gp_artist_genres'] )
+                : [];
     return $genre_ids;
 }
 
 function gigpress_process_genre_save( int $artist_id ): bool 
 {
     if (empty( $_POST['_gigpress_genre_nonce'] )
-         	|| ! wp_verify_nonce( $_POST['_gigpress_genre_nonce'], 
-         						 'gigpress_save_genres' )) 
+            || ! wp_verify_nonce( $_POST['_gigpress_genre_nonce'], 
+                                 'gigpress_save_genres' )) 
         return false;
 
     gigpress_set_artist_genres( $artist_id, 
-    							gigpress_get_selected_genre_ids() );
+                                gigpress_get_selected_genre_ids() );
     return true;
 }
 
@@ -247,7 +248,7 @@ function gigpress_genre_string( array $genres,
                                 bool $add_label = TRUE): string 
 {
     if(! count($genres))
-    	return '';
+        return '';
 
     return ($add_label  ? ("Genre" . (count($genres) > 1 
                                         ? "s" 

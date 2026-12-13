@@ -26,27 +26,25 @@ function gigpress_shows( $filter = null, $content = null )
 	$and_where = $limit = '';
 	$program_name = '';		//	artist == program, ?var for pastPerfs.html
 	
-	extract( 
-		shortcode_atts( 
-			array(
-				'tour'            => false,
-				'artist'          => false,
-				'show_id' => FALSE,
-				'program_id' => FALSE,
-				'venue'           => false,
-				'limit'           => false,
-				'scope' => 'upcoming',
-				'sort'            => 'ASC',
-				'group_artists' => 'no',
-				'artist_order' => 'alpha',
-				'condensed' => 0,		// >0=hide gig-notes, >1= hide program descr.div also
-				'show_menu'       => false,
-				'show_menu_count' => false,
-				'menu_sort'       => false,
-				'menu_title'      => false,
-				'year'            => false,
-				'month'           => false,
-			), $filter )
+	extract( shortcode_atts( array(
+			'tour'            => false,
+			'artist'          => false,
+			'show_id' => FALSE,
+			'program_id' => FALSE,
+			'venue'           => false,
+			'limit'           => false,
+			'scope' => 'upcoming',
+			'sort'            => 'ASC',
+			'group_artists' => 'no',
+			'artist_order' => 'alpha',
+			'condensed' => 0,		// >0=hide gig-notes, >1= hide program descr.div also
+			'show_menu'       => false,
+			'show_menu_count' => false,
+			'menu_sort'       => false,
+			'menu_title'      => false,
+			'year'            => false,
+			'month'           => false,
+		), $filter )
 	);
 
 	$sort = gigpress_sanitize_sort($sort);
