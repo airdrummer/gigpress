@@ -12,15 +12,16 @@
 			foreach($programs as $program) 
 				if (in_array($program->artist_id, $excluded_ids))
 						--$n;
-	    echo '<div class="top-viewall">';
-		echo "<h3 class='gig-pup search-results'>" 
-		    . ($n   ? $n . " program" . ($n >1 ? "s" : '')
-			       	: "no programs")
-		    . " matching '" . implode("' " . strtolower($logic) . " '",
+		$srchstrgs = preg_replace('/^-\s*/', 'not ', $srchstrgs);
+	    echo '<div class="aligncenter matching matched-names" title="search terms">';
+		echo ($n ? $n . " program" . ($n >1 ? "s" : '')
+			     : "no programs")
+		  . " matching '" . implode("' " . strtolower($logic) . " '",
 					                array_merge($srchstrgs, $selected_genres))
-            . "'</h3>&nbsp;";
-	 	echo '<a class="viewall" href=# onclick="openSearch(\'genre\');">search again</a>';
-        echo "</div>";
+				    . "'";
+	 	echo '<button class="top-viewall" style="float:right;top: 0.1em !important;" onclick="openSearch(\'genre\');">';
+        echo "search again</button>";
+        echo "</div><br class=clear-both>";
 	}
 ?>
 <!-- end gigpress artist-list-start-->

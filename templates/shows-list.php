@@ -27,22 +27,22 @@
     }
  ?>
        <!-- start month -->
-    <div class="event" id="prog-<?php echo $showdata['id']; ?>">    <!-- start event -->
+    <div class="event" id="show-<?php echo $showdata['id']; ?>">    <!-- start event -->
 <?php
-    $new_program = intval($showdata['artist_plain'] !== $current_program);
-    if( $new_program > 0 )
+    $new_program = $showdata['artist_id'] !== $current_program;
+    if( $new_program )
     {
         if( $current_program )
             echo "<hr>";
-        $current_program = $showdata['artist_plain'];
+        $current_program = $showdata['artist_id'];
  ?>
 		<div class=title-block>
 		    <a title='click to show/hide program description'
-						 href="#prog-<?php echo $showdata['id']; ?>"
+						 href="#show-<?php echo $showdata['id']; ?>"
 						onclick="return showInfo('prog-note-<?php echo $showdata['id']; ?>')" >
 		        <div class="progtitle-wrapper">
 		            <h2 class="progtitle" >
-		                <?php echo bc_bankhead($current_program); ?>
+		                <?php echo bc_bankhead($showdata['artist_plain']); ?>
 		            </h2>
 	            </div>
 		    </a>
@@ -75,9 +75,9 @@
 		else // same date,  move everything up
 		{
 		    echo "<style>
-		            #prog-". $showdata['id'] . "{margin-top:-4em;}
+		            #show-". $showdata['id'] . "{margin-top:-4em;}
 		            @media only screen and (max-width: 668px) {
-		                #prog-". $showdata['id'] . "{margin-top:-1em;} }
+		                #show-". $showdata['id'] . "{margin-top:-1em;} }
 		          </style>";
 		}
 		
@@ -86,8 +86,8 @@
 			  && ($scope != 'past') )  
 	 	{ 			// Only show these links if this show is in the future 
 	        echo "<br><div style='margin-top:-0.5em;'>"
-	        			 . $showdata['gcal'] . $showdata['ical']
-	        	  . "</div>";
+		        	 . $showdata['gcal'] . $showdata['ical'] 
+	        	 . "</div>";
         }
         else if( $showdata['status']== 'postponed' ) 
 			echo "<br><h3 class=alert>Postponed!</h3>";
@@ -117,7 +117,7 @@
 		} 
 ?>
         </div>
-<?php
+<?php    
 	echo "<div class='gig-tix' title='click to purchase tickets for the "  
 	                                . ucwords(substr($monthname,0,3)) . " " . $day
                                     . " " . $showdata['time']
@@ -164,25 +164,26 @@
 		 . ( (0 < $condensed) || ( ! $new_program ) 
 		            ?  "style='display:none;'" : "")
 		 . ' id="prog-note-' . $showdata['id'] . '"> <!-- start prog-note -->';
+
             echo $showdata['program_notes'];
 
-		echo '<div class="prog-genre info-right" >' 
+			echo '<div class="prog-genre info-right" >' 
 		            . $showdata['program_genres'] . '</div>'; 
 
-	if(!empty($showdata['artist_url']))
-		echo '<a class="more-info" href="' . $showdata['artist_url']
-		        . '">read more...</a><!-- end artist_url -->';
-
-    if($showdata['related_link'] 
-        && !empty($gpo['relatedlink_notes']))
-		echo '<div class="info-right related-link">'
-			. $showdata['related_link']
-			. '</div> <!-- end related_link -->';
-
-    if($showdata['external_link'])
-		echo '<div class="info-right external-link">'
-			. $showdata['external_link']
-		    . '</div> <!-- end external_link -->';
+		if(!empty($showdata['artist_url']))
+			echo '<a class="more-info" href="' . $showdata['artist_url']
+			        . '">read more...</a> <!-- end artist_url -->';
+	
+	    if($showdata['related_link'] 
+	        && !empty($gpo['relatedlink_notes']))
+			echo '<div class="info-right related-link">'
+						. $showdata['related_link']
+				. '</div> <!-- end related_link -->';
+	
+	    if($showdata['external_link'])
+			echo '<div class="info-right external-link">'
+						. $showdata['external_link']
+			    . '</div> <!-- end external_link -->';
 ?>
     </div><!-- end prog-note -->
 </div>   
