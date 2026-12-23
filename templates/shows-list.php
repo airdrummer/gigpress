@@ -114,6 +114,14 @@
 		 		|| ($showdata['country'] != 'United States' ))
 		 		$loc .= ', '.$showdata['country']; 
 		 	echo $loc; 
+		}
+		else
+		{
+			echo "<style>
+		            #show-". $showdata['id'] . "{margin-top:-4em;}
+		            @media only screen and (max-width: 668px) {
+		                #show-". $showdata['id'] . "{margin-top:-1em;} }
+		          </style>";
 		} 
 ?>
         </div>
@@ -160,7 +168,7 @@
 		echo "</div><!-- end gig-note -->";
     } 
 
-	echo '<div class="prog-note "'
+	echo '<div class="prog-note prog-id-' . $current_program . '" '
 		 . ( (0 < $condensed) || ( ! $new_program ) 
 		            ?  "style='display:none;'" : "")
 		 . ' id="prog-note-' . $showdata['id'] . '"> <!-- start prog-note -->';
