@@ -7,19 +7,25 @@ function gigpress_show_related_auto($content = '') {
 function gigpress_show_related( $args = [], $content = '' ) {
 		
 	global $is_excerpt, $wpdb, $gpo, $post;
-	if( $is_excerpt == TRUE || !is_object($post) ) {
+	if( $is_excerpt == TRUE || !is_object($post) ) 
+	{
 		$is_excerpt = FALSE;
 		return $content;
-	} else {
+	} 
+	else 
+	{
 		extract(shortcode_atts(array(
-			'scope' => 'all',
-			'sort' => 'asc'
+			'show-title-as' => 'title', // if related page title is the same as show, just link with button
+			'scope'         => 'all',
+			'sort'          => 'asc'
 		), $args));
 		
+		$show_title_as = strtolower( sanitize_key($args['show-title-as']));
 		$sort = gigpress_sanitize_sort(strtolower( sanitize_key($args['sort'])), $default = 'asc');
-		
+
 		// Date conditionals based on scope
-		switch ( $args['scope'] ) {
+		switch ( sanitize_key($args['scope'] )) 
+		{
 			case 'upcoming':
 				$date_condition = ">= '" . GIGPRESS_NOW . "'";
 				break;
@@ -55,23 +61,23 @@ function gigpress_show_related( $args = [], $content = '' ) {
 			)
 		);
 	
-		if ( $shows != false ) {
-			
+		if ( $shows ) 
+		{
 			$shows_markup = [];
-			ob_start();
-				
-			$count = 1;
+			$count = 0;
 			$total_shows = count($shows);
-			foreach ($shows as $show) {
+
+			ob_start();
+			foreach ($shows as $show) 
+			{
+				$count++;
 				$showdata = gigpress_prepare($show, 'related');						
 				include gigpress_template('related');
 				if ( $gpo['output_schema_json'] == 'y' ) {
 					$show_markup = gigpress_json_ld($showdata);
 					array_push($shows_markup,$show_markup);
 				}
-				$count++;
 			}
-			
 			$giginfo = ob_get_clean();
 			
 			if ( $gpo['related_position'] == "before" ) 
@@ -95,9 +101,8 @@ function gigpress_show_related( $args = [], $content = '' ) {
 			
 			return $output;
 							
-		} else {
-		
+		} 
+		else
 			return $content;
-		}
 	}
 }

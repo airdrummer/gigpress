@@ -9,20 +9,27 @@
     $monthname = $monthnames[$mo];
 ?>
 <div class="gigpress-related-show <?php echo $showdata['status']; ?>">
-<?php if ( $count == 1 ) : ?>
-	   <a href="/programs-repertoire/?program_id=<?php echo $showdata['artist_id']; ?>">
-	   		<?php echo bc_bankhead($showdata['artist']); ?></a>
-		<?php
-			if($showdata['tour']) 
-			{ 
-					echo ', ';
-					if($gpo['tour_label'] != '')
-		  				echo wptexturize($gpo['tour_label']). ':';
-				    echo $showdata['tour']; 
-			} ?>
-	<?php endif; ?>
+<?php 
+if ( $count == 1 ) //only output title on 1st date
+{
+	echo '<a title="click to view full program info" 
+	            href="/programs-repertoire/?condensed=0&program_id=' . $showdata['artist_id'] . '">';
+    if ($show_title_as == 'button' )
+        echo '<button class="top-viewall floatright">view program info</button>';
+    else
+	   	echo '<h2 class="progtitle">'.  bc_bankhead($showdata['artist']). '</h2>';
+	echo '</a>';
+	
+	if($showdata['tour']) 
+	{ 
+			if($gpo['tour_label'] != '')
+  				echo wptexturize($gpo['tour_label']). ':';
+		    echo '<div class=floatright>' . $showdata['tour'] . '</div>'; 
+    }
+}
+?>
 	<hr class=cb>
-	<div class="info-left gig-info" >
+	<div class="info-left gig-info" style='margin-top: -1em;' >
 	    <div class=gig-date >
     		<?php echo $day . ' ' . $monthname . ' ' . $yr; if($showdata['end_date']) : ?> - <?php echo $showdata['end_date'];  endif;  if($showdata['time']) : ?>,
     		<?php echo $showdata['time']; endif;?>
@@ -73,7 +80,7 @@
 <?php endif; ?>
 
 <?php if($showdata['date_mysql'] >= GIGPRESS_NOW) :  ?> <!--Only show these links if this show is in the future --- $scope != 'past' dont cut it -->
-	<div class="gig-info info-right tc-links"  > <!-- start tix/cal links in right div -->
+	<div class="gig-info info-right tc-links" style="text-align:center; margin-top:-2em;" > <!-- start tix/cal links in right div -->
 		<?php if($showdata['ticket_link']) : echo $showdata['ticket_link'] . '<br>'; endif; ?>   <!-- ticket_link -->
 		<?php echo $showdata['gcal']; ?>
 		<?php echo $showdata['ical']; ?>
