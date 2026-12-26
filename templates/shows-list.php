@@ -114,15 +114,15 @@
 		 		|| ($showdata['country'] != 'United States' ))
 		 		$loc .= ', '.$showdata['country']; 
 		 	echo $loc; 
-		}
-		else
+		} 
+		else // same date,  move everything up
 		{
-			echo "<style>
+		    echo "<style>
 		            #show-". $showdata['id'] . "{margin-top:-4em;}
 		            @media only screen and (max-width: 668px) {
 		                #show-". $showdata['id'] . "{margin-top:-1em;} }
 		          </style>";
-		} 
+		}
 ?>
         </div>
 <?php    
