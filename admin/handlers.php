@@ -118,16 +118,20 @@ function gigpress_prepare_show_fields($context = 'new') {
 		$post_date = ($_POST['show_related_date'] == 'show') ? $show['show_date'] . ' ' . $show['show_time'] : '';
 
 		$related_post = array(
-			'post_title' => str_replace($find, $replace, $token_title),
+			'post_title'    => str_replace($find, $replace, $token_title),
 			'post_category' => array($gpo['related_category']),
-			'post_date' => $post_date,
-			'post_status' => "publish",
-			'post_content' => ''
+			'post_date'     => $post_date,
+			'post_status'   => "publish",
+			'post_content'  => ($gpo['related_position'] == "nowhere"
+			                        ? '[gigpress_related_shows show-title-as=button]'
+                                    : "<!-- show info will appear " 
+                                        . $gpo['related_position']
+                                    . " post content -->")
 		);
 
 		$insert = wp_insert_post($related_post);
-
-		if ( $insert == 0 ) {
+		if ( $insert == 0 ) 
+		{
 			$show['show_related'] = 0;
 			$errors[] = __("We had trouble creating your Related Post. Sorry.", "gigpress");
 		}
@@ -160,10 +164,8 @@ function gigpress_prepare_show_fields($context = 'new') {
 	}
 
 	// Not doing anything with $errors I suppose? Was I on crack when I wrote this?
-
 	return $show;
 }
-
 
 function gigpress_prepare_venue_fields() {
 
@@ -178,7 +180,6 @@ function gigpress_prepare_venue_fields() {
 		'venue_phone' => gigpress_db_in($_POST['venue_phone'])
 	);
 	return $venue;
-
 }
 
 
@@ -239,11 +240,12 @@ function gigpress_error_checking($context) {
 }
 
 
+// HANDLER: ADD A SHOW
+// ====================
+
 function gigpress_add_show() {
 
 	global $wpdb;
-
-	$wpdb->show_errors();
 
 	check_admin_referer('gigpress-action');
 
@@ -261,14 +263,15 @@ function gigpress_add_show() {
 	else 
 	{
 		// Looks like we're all here, so let's add to the DB
-
+    	$wpdb->show_errors();
 		$show = gigpress_prepare_show_fields();
 		$format = array('%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d');
 		$addshow = $wpdb->insert(GIGPRESS_SHOWS, $show, $format);
 
 		// Was the query successful?
-		if($addshow != FALSE)
+		if( $addshow )
 		{
+			$addshow = $wpdb->insert_id;
 			$gpo = get_option('gigpress_settings');
 
 			echo '<div id="message" class="updated fade"><p>';
@@ -276,43 +279,31 @@ function gigpress_add_show() {
 				. mysql2date($gpo['date_format_long'], $show['show_date']) . ' ' 
 				. __("was successfully added.", "gigpress");
 			echo(' <a href="' . admin_url('admin.php?page=gigpress&amp;gpaction=copy&amp;show_id=' 
-					. $wpdb->insert_id) . '">' . __("Add a similar show", "gigpress"). '</a>');
-			if($show['show_related']) 
-				echo(' | <a href="' . admin_url('post.php?action=edit&amp;post=' 
-					. $show['show_related']) . '">' . __("Edit the related post", "gigpress")
-					. '</a>');
-			echo '</p></div>';
-
-			global $errors; 
-			if($errors) 
-			{
-				echo '<div id="message" class="error fade"><p>'
-				foreach($errors as $error) 
-					echo('<p><strong>' . $error . '</strong></p>');
-				echo '</div>';
-			}
-			unset($errors);
-		} 
-		elseif($addshow === FALSE) 
-		{ 
+					. $addshow) . '">' . __("Add a similar show", "gigpress"). '</a>');
+			if($show['show_related'])
+				echo(' | <a href="' . admin_url('post.php?action=edit&amp;post=' . $show['show_related']) . '">' 
+				    	. __("Edit the related post", "gigpress")
+				    	. '</a>');
+            echo '</p></div>';
+		}
+		else
 			echo '<div id="message" class="error fade"><p>'
 					._e("Something ain't right - try again?", "gigpress")
 					. '</p></div>';
 
-		}
+		$wpdb->hide_errors();
 		unset($_POST, $show, $format);
 	}
 }
 
 
-// HANDLER: EDIT A SHOW
+// HANDLER: EDIT(update) A SHOW
 // ====================
 
-
-function gigpress_update_show() {
-
+function gigpress_update_show() 
+{
 	global $wpdb, $gpo;
-	$wpdb->show_errors();
+	global $errors; 
 
 	// Check the nonce
 	check_admin_referer('gigpress-action');
@@ -328,57 +319,44 @@ function gigpress_update_show() {
 		// We have to know that we're editing still, as we lose our previous query string
 		$errors['editing'] = TRUE;
 		return $errors;
-	} 
-	else 
-	{
-		// Looks like we're all here, so let's update the DB
-		$show = gigpress_prepare_show_fields('edit');
-		$where = array('show_id' => $_POST['show_id']);
-		$format = array('%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d');
-		$where_format = array('%d');
-		$updateshow = $wpdb->update(GIGPRESS_SHOWS, $show, $where, $format, $where_format);
-
-		// Was the query successful?
-		if ( false === $updateshow ) 
-		{
-			echo '<div id="message" class="error fade"><p>'
-				. _e("There was an issue saving this show - please try again", "gigpress")
-				. '</p></div>';
-		} 
-		else
-		{
-			$gpo = get_option('gigpress_settings');
-			echo '<div id="message" class="updated fade"><p>';
-			echo __("Your show on", "gigpress") 
-				. ' ' . mysql2date($gpo['date_format_long'], $show['show_date']) 
-				. ' ' . __("was successfully updated.", "gigpress"); 
-			if($show['show_related']) 
-			{
-				echo(' <a href="' . admin_url('post.php?action=edit&amp;post=' 
-						. $show['show_related']) . '">' 
-					. __("Edit the related post", "gigpress"). '.</a>');
-			}
-			echo "</p></div>";
-
-			global $errors; 
-			if($errors) 
-			{
-				echo('<div id="message" class="error fade">');
-				foreach($errors as $error)
-					echo('<p><strong>' . $error . '</strong></p>');
-				echo('</div>');
-			}
-			unset($errors);
-
-		}
-		unset($_POST, $show, $where, $format, $where_format, $updateshow);
 	}
+
+	$wpdb->show_errors();
+	// Looks like we're all here, so let's update the DB
+	$show = gigpress_prepare_show_fields('edit');
+	$where = array('show_id' => $_POST['show_id']);
+	$format = array('%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d');
+	$where_format = array('%d');
+	$updateshow = $wpdb->update(GIGPRESS_SHOWS, $show, $where, $format, $where_format);
+
+	// Was the query successful?
+	if ( $updateshow ) 
+	{
+		$gpo = get_option('gigpress_settings');
+		echo '<div id="message" class="updated fade"><p>';
+		    echo __("Your show on", "gigpress") 
+			. ' ' . mysql2date($gpo['date_format_long'], $show['show_date']) 
+			. ' ' . __("was successfully updated.", "gigpress"); 
+		if($show['show_related']) 
+			echo(' <a href="' . admin_url('post.php?action=edit&amp;post=' 
+					. $show['show_related']) . '">'
+				. __("Edit the related post", "gigpress"). '.</a>');
+		echo "</p></div>";
+	}
+    else
+	{
+		echo('<div id="message" class="error fade">');
+			echo('<p><strong>' . _e("There was an issue updating this show - please try again", "gigpress") . '</strong></p>');
+		echo('</div>');
+	}
+
+	unset($_POST, $show, $where, $format, $where_format, $updateshow);
+	$wpdb->hide_errors();
 }
 
 
 // HANDLER: DELETE A SHOW
 // ======================
-
 
 function gigpress_delete_show() {
 
